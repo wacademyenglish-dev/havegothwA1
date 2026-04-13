@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLF LABS | Homework: The House Detective</title>
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- WOLF LABS DETECTIVE ENGINE (HOMEWORK EDITION) --- */
+        :root {
+            --bg-base: #0f172a; 
+            --brand-main: #06b6d4; /* Cyan Detective Glow */
+            --accent: #d946ef; /* Neon Purple */
+            --correct: #10b981; 
+            --incorrect: #ef4444; 
+            --text-main: #f8fafc;
+            --text-dim: #cbd5e1;
+            --glass-bg: rgba(15, 23, 42, 0.85); 
+            --glass-border: rgba(6, 182, 212, 0.3); 
+            --font-display: 'Montserrat', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body { 
+            background-color: var(--bg-base); 
+            color: var(--text-main); 
+            font-family: var(--font-body); 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            padding-bottom: 50px;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px; height: 80px;
+            background: rgba(15,23,42,0.9); backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { color: #fff; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; display: flex; align-items: center; gap: 10px;}
+        .logo i { color: var(--brand-main); }
+        .logo span { background: var(--brand-main); color: #000; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; }
+
+        /* --- MAIN CONTAINER --- */
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        
+        .header-section { text-align: center; margin-bottom: 40px; }
+        .header-section h1 { font-family: var(--font-display); font-size: 3rem; text-transform: uppercase; margin-bottom: 10px; color: var(--brand-main); text-shadow: 0 0 20px rgba(6, 182, 212, 0.4); }
+        .header-section p { font-size: 1.2rem; color: var(--text-dim); }
+
+        /* --- TASK CARDS --- */
+        .task-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 20px;
+            padding: 40px; margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+        .task-card:hover { border-color: var(--brand-main); transform: translateY(-5px); box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .task-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 15px; }
+        .task-header i { font-size: 2rem; color: var(--accent); }
+        .task-header h2 { font-family: var(--font-display); font-size: 1.5rem; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- MULTIPLE CHOICE --- */
+        .mcq-question { font-size: 1.2rem; font-weight: 600; margin-bottom: 15px; }
+        .mcq-options { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .mcq-btn {
+            flex: 1; min-width: 150px; padding: 15px 20px;
+            background: rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.2);
+            color: #fff; font-family: var(--font-body); font-weight: 600; font-size: 1.1rem;
+            border-radius: 12px; cursor: pointer; transition: 0.2s;
+        }
+        .mcq-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--brand-main); }
+        .mcq-btn.selected { background: var(--brand-main); color: #000; border-color: var(--brand-main); }
+        .mcq-btn.correct { background: var(--correct); color: #000; border-color: var(--correct); pointer-events: none; }
+        .mcq-btn.incorrect { background: var(--incorrect); color: #fff; border-color: var(--incorrect); pointer-events: none; animation: shake 0.4s; }
+
+        /* --- IMAGE OPTIONS --- */
+        .img-options { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .img-card {
+            background: rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px; padding: 30px 20px; text-align: center;
+            cursor: pointer; transition: 0.3s; width: 180px;
+        }
+        .img-card i { font-size: 4rem; color: var(--text-dim); margin-bottom: 15px; transition: 0.3s; }
+        .img-card:hover { border-color: var(--brand-main); background: rgba(6, 182, 212, 0.1); }
+        .img-card:hover i { color: var(--brand-main); }
+        .img-card.selected { border-color: var(--brand-main); background: var(--brand-main); }
+        .img-card.selected i { color: #000; }
+        .img-card.correct { background: var(--correct); border-color: var(--correct); pointer-events: none; }
+        .img-card.correct i { color: #000; }
+        .img-card.incorrect { background: var(--incorrect); border-color: var(--incorrect); pointer-events: none; animation: shake 0.4s; }
+        .img-card.incorrect i { color: #fff; }
+
+        /* --- WRITING TASK --- */
+        .textarea-wolf {
+            width: 100%; height: 150px; background: rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.2); border-radius: 15px;
+            padding: 20px; color: #fff; font-family: var(--font-body); font-size: 1.1rem;
+            resize: vertical; transition: 0.3s;
+        }
+        .textarea-wolf:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(217, 70, 239, 0.3); }
+
+        /* --- SUBMIT BUTTON --- */
+        .submit-container { text-align: center; margin-top: 40px; }
+        .btn-submit {
+            background: linear-gradient(90deg, var(--brand-main), var(--accent));
+            color: #fff; border: none; padding: 20px 60px;
+            border-radius: 50px; font-family: var(--font-display); font-weight: 900;
+            font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 10px 30px rgba(217, 70, 239, 0.4);
+        }
+        .btn-submit:hover { transform: translateY(-5px); filter: brightness(1.2); box-shadow: 0 15px 40px rgba(217, 70, 239, 0.6); }
+
+        /* --- FINAL OVERLAY --- */
+        .success-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; opacity: 0; pointer-events: none; transition: 0.5s;
+        }
+        .success-overlay.active { opacity: 1; pointer-events: auto; }
+        .success-overlay i { font-size: 8rem; color: var(--correct); margin-bottom: 20px; filter: drop-shadow(0 0 40px var(--correct)); }
+        .success-overlay h1 { font-size: 4rem; color: #fff; margin-bottom: 10px; }
+        .success-overlay p { font-size: 1.5rem; color: var(--text-dim); }
+
+        @media (max-width: 768px) {
+            .header-section h1 { font-size: 2.2rem; }
+            .task-card { padding: 25px; }
+            .img-card { width: 140px; padding: 20px 10px; }
+            .img-card i { font-size: 3rem; }
+        }
+
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><i class="fa-solid fa-magnifying-glass"></i> WOLF LABS <span>HOMEWORK</span></div>
+    </nav>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>Case File: Review</h1>
+            <p>Detective, complete the report below to finish your training.</p>
+        </div>
+
+        <!-- TASK 1: VOCABULARY -->
+        <div class="task-card">
+            <div class="task-header">
+                <i class="fa-solid fa-box-open"></i>
+                <h2>Task 1: Evidence Room</h2>
+            </div>
+            
+            <div class="mcq-question">1. You keep food cold in this object. What is it?</div>
+            <div class="mcq-options" id="q1">
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q1', false)">The Wardrobe</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q1', false)">The Oven</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q1', true)">The Fridge</button>
+            </div>
+
+            <div class="mcq-question">2. You sleep on this furniture. What is it?</div>
+            <div class="mcq-options" id="q2">
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q2', true)">The Bed</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q2', false)">The Sofa</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q2', false)">The Table</button>
+            </div>
+        </div>
+
+        <!-- TASK 2: GRAMMAR (HAVE GOT VS NEED) -->
+        <div class="task-card">
+            <div class="task-header">
+                <i class="fa-solid fa-book-atlas"></i>
+                <h2>Task 2: Grammar Scanner</h2>
+            </div>
+
+            <div class="mcq-question">3. "My living room is completely empty! I ________ a sofa."</div>
+            <div class="mcq-options" id="q3">
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q3', true)">need</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q3', false)">have got</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q3', false)">has got</button>
+            </div>
+
+            <div class="mcq-question">4. "Georgie ________ a beautiful rug in her bedroom."</div>
+            <div class="mcq-options" id="q4">
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q4', false)">have got</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q4', true)">has got</button>
+                <button class="mcq-btn" onclick="checkMCQ(this, 'q4', false)">need</button>
+            </div>
+        </div>
+
+        <!-- TASK 3: READING & VISUAL IDENTIFICATION -->
+        <div class="task-card">
+            <div class="task-header">
+                <i class="fa-solid fa-users-viewfinder"></i>
+                <h2>Task 3: Identify the Suspect</h2>
+            </div>
+            
+            <p style="font-family: var(--font-code); background: rgba(0,0,0,0.5); padding: 20px; border-radius: 10px; border-left: 4px solid var(--accent); margin-bottom: 25px; font-size: 1.2rem;">
+                "The suspect <strong>has got</strong> a beard. He <strong>is wearing</strong> a hat and glasses."
+            </p>
+
+            <div class="img-options" id="q5">
+                <div class="img-card" onclick="checkImage(this, 'q5', false)">
+                    <i class="fa-solid fa-user-ninja"></i>
+                    <h3>Suspect A</h3>
+                    <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">No beard</p>
+                </div>
+                <div class="img-card" onclick="checkImage(this, 'q5', true)">
+                    <i class="fa-solid fa-user-secret"></i>
+                    <h3>Suspect B</h3>
+                    <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">Beard, hat, glasses</p>
+                </div>
+                <div class="img-card" onclick="checkImage(this, 'q5', false)">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <h3>Suspect C</h3>
+                    <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">No hat</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK 4: WRITING -->
+        <div class="task-card">
+            <div class="task-header">
+                <i class="fa-solid fa-pen-clip"></i>
+                <h2>Task 4: The Final Report (Writing)</h2>
+            </div>
+            <p style="margin-bottom: 15px;">Describe your favorite room in your house. <br>What furniture <strong>have you got</strong>? What do you <strong>need</strong> to buy?</p>
+            <textarea class="textarea-wolf" id="writing-task" placeholder="Example: My favorite room is my bedroom. I have got a big bed and a wardrobe. I need a new lamp..."></textarea>
+        </div>
+
+        <div class="submit-container">
+            <button class="btn-submit" onclick="submitHomework()">SUBMIT REPORT</button>
+        </div>
+    </div>
+
+    <!-- SUCCESS OVERLAY -->
+    <div class="success-overlay" id="success-screen">
+        <i class="fa-solid fa-shield-check" style="animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);"></i>
+        <h1>CASE CLOSED!</h1>
+        <p>Homework completed successfully.</p>
+        <button class="mcq-btn" style="margin-top: 30px; width: 200px;" onclick="window.location.reload()">Review Answers</button>
+    </div>
+
+    <script>
+        // Function to handle MCQ buttons
+        function checkMCQ(btn, groupId, isCorrect) {
+            const container = document.getElementById(groupId);
+            if (container.dataset.locked === "true") return;
+
+            // Reset other buttons
+            const buttons = container.querySelectorAll('.mcq-btn');
+            buttons.forEach(b => {
+                b.classList.remove('selected', 'correct', 'incorrect');
+            });
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                container.dataset.locked = "true";
+                
+                // Dim other options
+                buttons.forEach(b => {
+                    if (b !== btn) {
+                        b.style.opacity = '0.5';
+                    }
+                });
+            } else {
+                btn.classList.add('incorrect');
+                setTimeout(() => {
+                    btn.classList.remove('incorrect');
+                }, 500);
+            }
+        }
+
+        // Function to handle Image choice
+        function checkImage(card, groupId, isCorrect) {
+            const container = document.getElementById(groupId);
+            if (container.dataset.locked === "true") return;
+
+            const cards = container.querySelectorAll('.img-card');
+            cards.forEach(c => {
+                c.classList.remove('selected', 'correct', 'incorrect');
+            });
+
+            if (isCorrect) {
+                card.classList.add('correct');
+                container.dataset.locked = "true";
+                
+                cards.forEach(c => {
+                    if (c !== card) {
+                        c.style.opacity = '0.4';
+                    }
+                });
+            } else {
+                card.classList.add('incorrect');
+                setTimeout(() => {
+                    card.classList.remove('incorrect');
+                }, 500);
+            }
+        }
+
+        // Function to submit the homework
+        function submitHomework() {
+            // Check if interactive questions are locked (answered correctly)
+            const q1 = document.getElementById('q1').dataset.locked === "true";
+            const q2 = document.getElementById('q2').dataset.locked === "true";
+            const q3 = document.getElementById('q3').dataset.locked === "true";
+            const q4 = document.getElementById('q4').dataset.locked === "true";
+            const q5 = document.getElementById('q5').dataset.locked === "true";
+            
+            const writingTask = document.getElementById('writing-task').value.trim();
+
+            if (!q1 || !q2 || !q3 || !q4 || !q5) {
+                alert("Detective, please answer all the multiple-choice questions correctly before submitting!");
+                return;
+            }
+
+            if (writingTask.length < 10) {
+                alert("Please write a few sentences for your final report (Task 4)!");
+                return;
+            }
+
+            // Show Success Screen
+            document.getElementById('success-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
